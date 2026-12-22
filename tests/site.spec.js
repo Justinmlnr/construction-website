@@ -1,18 +1,34 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { quoteUrl } from "../src/quote.ts";
 
-test("Encodage du devis sans ouvrir de messagerie", () => {
-  const data = new FormData();
-  data.set("name", "Léa");
-  data.set("email", "lea+test@example.org");
-  data.set("project", "Maçonnerie & structure");
-  data.set("message", "Lot #2 &cc=test@example.org");
-  const url = new URL(quoteUrl(data));
-  expect(url.pathname).toBe("bonjour@ateliermatiere.fr");
-  expect([...url.searchParams.keys()]).toEqual(["subject", "body"]);
-  expect(url.searchParams.get("subject")).toContain(data.get("project"));
-  for (const value of data.values()) expect(url.searchParams.get("body")).toContain(value);
+test("Démonstration locale sans envoi ni conservation des saisies", async ({ page }) => {
+  const form = page.locator("form");
+  await expect(page.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
+  await expect(form.locator("[name]")).toHaveCount(0);
+  await form.scrollIntoViewIfNeeded();
+  const url = page.url();
+  const requests = [];
+  page.on("request", request => {
+    if (request.resourceType() !== "image") requests.push(request.url());
+  });
+  await page.getByLabel("Votre nom").fill("Exemple");
+  await page.getByLabel("Votre e-mail").fill("demo@example.org");
+  await page.getByLabel("Téléphone").fill("06 XX XX XX XX");
+  await form.locator("select").selectOption({ index: 1 });
+  await page.getByLabel("Quelques détails").fill("Projet fictif");
+  await form.getByRole("button").click();
+  await expect(form.getByRole("status")).toHaveText(
+    "Formulaire de démonstration validé. Aucun message n'a été envoyé."
+  );
+  for (const field of await form.locator("input, select, textarea").all()) {
+    await expect(field).toHaveValue("");
+  }
+  expect(page.url()).toBe(url);
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+  expect(await page.context().cookies()).toEqual([]);
+  expect(requests).toEqual([]);
+  await page.getByLabel("Votre nom").fill("Autre exemple");
+  await expect(form.getByRole("status")).toHaveCount(0);
 });
 
 test("Validation du formulaire et lien d’évitement", async ({ page }) => {
@@ -27,6 +43,8 @@ test("Validation du formulaire et lien d’évitement", async ({ page }) => {
   await page.getByLabel("Votre projet", { exact: false }).and(page.locator("select")).selectOption({index: 1});
   await page.getByLabel("Quelques détails").fill("Projet de rénovation");
   expect(await valid()).toBe(false);
+  await form.getByRole("button").click();
+  await expect(form.getByRole("status")).toHaveCount(0);
   await page.getByLabel("Votre e-mail").fill("lea@example.org");
   expect(await valid()).toBe(true);
 });

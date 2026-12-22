@@ -32,7 +32,11 @@ Vite affiche ensuite l’adresse locale à ouvrir dans le navigateur.
 - Présentation de l’approche de l’équipe.
 - Formulaire avec validation native du navigateur.
 
-Le formulaire prépare un courriel adressé à `bonjour@ateliermatiere.fr` dans l’application de messagerie de la personne. Il ne stocke et ne transmet pas les données sur un serveur. Pour recevoir les demandes directement, remplacez ce mécanisme par un service de formulaire ou une API et configurez l’adresse de contact.
+### Formulaire de démonstration
+
+Utilisez uniquement des données fictives. Le nom, une adresse e-mail valide, la prestation et les détails sont obligatoires. Le téléphone est facultatif. Après validation, les champs sont vidés et le site affiche « Formulaire de démonstration validé. Aucun message n'a été envoyé. » Le message disparaît à la prochaine saisie.
+
+Le formulaire ne lit pas les valeurs, ne les transmet pas et ne les enregistre pas. Les coordonnées d’exemple sont du texte sans lien actif.
 
 Les photographies sont chargées depuis Unsplash. Les contenus, coordonnées et projets présentés sont fictifs et doivent être remplacés avant une mise en ligne réelle.
 
@@ -45,8 +49,8 @@ Le navigateur ouvre `index.html`. Le module `src/main.tsx` monte React dans la b
 | Titre et description pour les moteurs de recherche | `index.html` |
 | Prestations et options du devis | Tableau `services` dans `src/App.tsx`. Donner à chaque prestation un numéro et un titre uniques. |
 | Réalisations | Tableau `projects` dans le même fichier. Renseigner le texte alternatif et une URL Unsplash absolue contenant le paramètre w. La classe project-card--wide agrandit la première carte. |
-| Menu et formulaire | Dans App, menuOpen contrôle le menu et submitted affiche les instructions après préparation du courriel. Le navigateur vérifie les champs avant handleSubmit. |
-| Coordonnées et devis | Modifier les coordonnées affichées dans `src/App.tsx`, le destinataire dans `src/quote.ts` et le test correspondant. Les attributs name des champs doivent correspondre aux clés lues par quoteUrl. |
+| Menu et formulaire | Dans App, menuOpen contrôle le menu. Après validation native, handleSubmit annule la soumission et réinitialise les champs. Seul le booléen submitted pilote la confirmation. |
+| Coordonnées d’exemple | Modifier le texte de la section devis et du pied de page dans `src/App.tsx`. |
 | Présentation | `src/index.css` regroupe polices, styles par section et adaptations par largeur. Tailwind analyse les classes via `tailwind.config.js`. PostCSS applique Tailwind et Autoprefixer. |
 | Vérifications | `tests/site.spec.js` contient les scénarios. `playwright.config.js` démarre un serveur local qui sert la compilation de production. |
 
@@ -58,4 +62,4 @@ Après une modification, utilisez `npm run dev` pour voir le résultat puis `npm
 - **Vite** : un démarrage et un build rapides avec une configuration minimale.
 - **Tailwind CSS** : configuration des utilitaires et de la palette ; les styles spécifiques à cette direction artistique sont regroupés dans `src/index.css`.
 - **Responsive sans dépendance d’interface supplémentaire** : navigation mobile accessible, mise en page fluide et prise en compte de la préférence de réduction des animations.
-- **Formulaire sans backend** : les champs requis sont validés par le navigateur et la demande est préparée en `mailto:` plutôt que d’afficher une fausse confirmation d’envoi.
+- **Tests du formulaire** — `npm test` vérifie les saisies invalides, la confirmation, la réinitialisation et l’absence de requête de soumission.

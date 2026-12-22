@@ -1,4 +1,3 @@
-﻿import { quoteUrl } from "./quote";
 import { type FormEvent, useRef, useState } from "react";
 
 function imageSources(src: string) {
@@ -89,9 +88,8 @@ function App() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+    event.currentTarget.reset();
     setSubmitted(true);
-    window.location.href = quoteUrl(formData);
   }
 
   function closeMenu() {
@@ -381,17 +379,19 @@ function App() {
                 <em>parle ?</em>
               </h2>
               <p>
-                Quelques mots suffisent pour commencer. Racontez-nous ce que
-                vous avez en tête, on vous répond sous deux jours ouvrés.
+                Ce formulaire est une démonstration. Utilisez uniquement des
+                données fictives.
               </p>
-              <a href="tel:+33472123456" className="quote-phone">
-                <span>Vous préférez appeler ?</span>
-                04 72 12 34 56
-              </a>
+              <div className="quote-phone">
+                <span>Téléphone d’exemple</span>
+                04 XX XX XX XX
+              </div>
             </div>
 
             <form
               className="quote-form"
+              autoComplete="off"
+              spellCheck={false}
               onSubmit={handleSubmit}
               onChange={() => setSubmitted(false)}
             >
@@ -399,18 +399,14 @@ function App() {
                 <label>
                   Votre nom <span>*</span>
                   <input
-                    autoComplete="name"
-                    name="name"
-                    placeholder="Camille Martin"
+                    placeholder="Ex. Camille Martin"
                     required
                   />
                 </label>
                 <label>
                   Votre e-mail <span>*</span>
                   <input
-                    autoComplete="email"
-                    name="email"
-                    placeholder="bonjour@exemple.fr"
+                    placeholder="nom@example.org"
                     required
                     type="email"
                   />
@@ -420,15 +416,13 @@ function App() {
                 <label>
                   Téléphone
                   <input
-                    autoComplete="tel"
-                    name="phone"
-                    placeholder="06 00 00 00 00"
+                    placeholder="06 XX XX XX XX"
                     type="tel"
                   />
                 </label>
                 <label>
                   Votre projet <span>*</span>
-                  <select name="project" defaultValue="" required>
+                  <select defaultValue="" required>
                     <option disabled value="">
                       Choisir une prestation
                     </option>
@@ -440,7 +434,6 @@ function App() {
               <label>
                 Quelques détails sur le projet <span>*</span>
                 <textarea
-                  name="message"
                   placeholder="Le lieu, vos envies, le calendrier envisagé…"
                   required
                   rows={3}
@@ -450,16 +443,15 @@ function App() {
                 <p>
                   <span>*</span> Champs obligatoires
                   <br />
-                  Vous devrez envoyer le courriel depuis votre messagerie.
+                  Aucune donnée transmise ni enregistrée.
                 </p>
                 <button className="button button-paper" type="submit">
-                  Préparer le courriel <ArrowIcon />
+                  Valider la démo <ArrowIcon />
                 </button>
               </div>
               {submitted && (
                 <p className="form-feedback" role="status">
-                  Vérifiez et envoyez le courriel dans votre messagerie.
-                  Si rien ne s’ouvre, écrivez à bonjour@ateliermatiere.fr.
+                  Formulaire de démonstration validé. Aucun message n'a été envoyé.
                 </p>
               )}
             </form>
@@ -480,9 +472,7 @@ function App() {
             </span>
           </a>
           <p>Faire mieux, bâtir juste.</p>
-          <a href="mailto:bonjour@ateliermatiere.fr">
-            bonjour@ateliermatiere.fr
-          </a>
+          <span className="footer-email">Exemple · contact@example.org</span>
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Atelier Matière · Lyon & alentours</span>
